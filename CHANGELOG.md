@@ -1,0 +1,46 @@
+# Changelog
+
+## 0.15.0
+
+Built on [Stof 0.12.0](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): runtime dependencies (`#[load]`
+and `import`), packages with versions, `.pkg` files read in memory, and semver versions.
+
+### Dependencies
+
+A dependency is one pinned `#[load]` line in `pkg.stof`, and the CLI manages them:
+
+- **`stof init`** makes a package: a `pkg.stof`, and a `main.stof` to start with.
+- **`stof add <url> [name]`** pins a dependency (its sha256) and installs it. Its name and version come from the name
+  you give (`formata/intent@1.4.0`), its GitHub release (`.../releases/download/v1.4.0/intent.pkg`), or its
+  `pkg.stof`. Any file works: Stof, a `.pkg` or `.bstf`, JSON, CSV, an image. `--embed` puts the line in the document
+  instead (`--file`, `--into`), so it loads wherever the document goes. `--token <VAR>` adds a private one: the token
+  is read from that environment variable when it loads, never written down, and a GitHub release's file is fetched
+  through GitHub's API.
+- **`stof install`** resolves the dependencies of your dependencies (read as text: none of their code runs), one
+  version of each package, the highest one needed. It pins the ones they bring in `pkg.stof` (`// indirect`), raises
+  a direct pin that's lower than a dependency needs, and writes them to `stof/`. Incompatible versions are an error
+  that names who needs each. A `.pkg` must be the version its `pkg.stof` says.
+- **`stof remove <name>`** removes a dependency, its files, and what only it needed.
+- **`stof update [name]`** moves dependencies pinned to GitHub releases to their newest compatible release (`--major`
+  for the newest of all), and **`stof outdated`** lists them. `GITHUB_TOKEN` goes with these API requests when it's
+  set; `STOF_GITHUB_API` sets the API's address (Ex. GitHub Enterprise).
+- **`stof hash <url or file>`** prints a sha256 to pin, and **`stof imported`** lists what a document loaded.
+- Fetched files are cached by sha256 in your user cache directory (or `STOF_CACHE_DIR`), so installs and runs work
+  offline once they've run.
+
+### Run and test
+
+- **`stof run` and `stof test` install and load first:** a package's dependencies are written to `stof/`, then the
+  document's `#[load]` functions run (a file's package's `pkg.stof` loads with it). `--no-load` skips both.
+- **Without a `pkg.stof`,** `stof run` and `stof test` use the folder's `main.stof`, and a folder with neither is an
+  error that says what to do.
+
+### Packages
+
+- **`stof pkg . dist/x.bstf`** makes a `.bstf`: the package parsed into one portable document, with its dependency
+  lines, for hosts that load Stof themselves. A `.pkg` (the default) is its files, for `stof add` and installs. The
+  README has a GitHub Actions workflow that builds both for each release and puts the `#[load]` lines in the notes.
+
+### Help
+
+- `stof --help` ends with examples of the common commands, and every command's path argument says what it takes.
