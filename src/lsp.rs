@@ -24,7 +24,7 @@
 //! run, and code that runs while parsing (field values) has a short time limit. While a document doesn't
 //! parse (Ex. mid-edit), navigation and completion use its last good parse.
 
-use std::{collections::HashMap, ops::Deref, path::Path, time::Duration};
+use std::{collections::HashMap, path::Path, time::Duration};
 use lsp_server::{Connection, Message, Notification, Request, Response};
 use lsp_types::{notification::{DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, DidSaveTextDocument, Notification as _, PublishDiagnostics}, request::{Completion, DocumentSymbolRequest, GotoDefinition, HoverRequest, References, Rename, Request as _}, CompletionItem, CompletionItemKind, CompletionOptions, CompletionResponse, Diagnostic, DiagnosticSeverity, DocumentSymbol, DocumentSymbolResponse, Documentation, GotoDefinitionResponse, Hover, HoverContents, HoverProviderCapability, InitializeParams, Location, MarkupContent, MarkupKind, OneOf, Position, PublishDiagnosticsParams, Range, ServerCapabilities, SymbolKind, TextDocumentPositionParams, TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions, TextDocumentSyncSaveOptions, TextEdit, Url, WorkspaceEdit};
 use stof::{rustc_hash::FxHashMap, model::{filesys::fs_library, DataRef, Field, Func, Graph, NodeRef, Profile, Prototype, SPath}, parser::{context::resolve_import_path, info::{parse_with_info, Def, DefKind, ParseInfo, Warning}, source::SrcLoc}, runtime::{Error, Type, Val}};
@@ -342,7 +342,7 @@ fn func_signature(graph: &Graph, func: &Func, name: Option<&str>) -> String {
 fn field_type(graph: &Graph, field: &Field) -> String {
     match &field.value.vtype {
         Some(vtype) => vtype.rt_type_of(graph).to_string(),
-        None => field.value.val.read().spec_type(graph).rt_type_of(graph).to_string(),
+        None => field.value.get().spec_type(graph).rt_type_of(graph).to_string(),
     }
 }
 
@@ -636,8 +636,8 @@ fn hover(docs: &HashMap<Url, Doc>, params: &TextDocumentPositionParams) -> Optio
                     match (&def.obj, field) {
                         (Some(obj), _) if is_type(graph, obj) => format!("type {}", def.name),
                         (_, Some(field)) => {
-                            let value = field.value.val.read();
-                            let mut preview = match value.deref() {
+                            let value = field.value.get();
+                            let mut preview = match &value {
                                 _ if def.obj.is_some() => "{ .. }".to_string(),
                                 Val::Str(text) => format!("'{text}'"),
                                 value => value.print(graph),

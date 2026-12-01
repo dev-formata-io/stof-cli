@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0
+
+Built on [Stof 0.13.0](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): a faster runtime (about 2-3x
+on most benchmarks), collections in about half the memory, assignment that gives a variable a new value, indexing by
+key (`x[k]` is `get`, `x[k] = v` is `set`), and references to fields and items that work both ways.
+
+- Field values are read with `get()`, list items with `iter()`, and a map's items are made with `Item::new` (Stof
+  0.13 keeps plain values in a collection itself, and `Variable.val` is private). Nothing else changes in what the
+  CLI does.
+
 ## 0.15.0
 
 Built on [Stof 0.12.0](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): runtime dependencies (`#[load]`

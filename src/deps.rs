@@ -359,7 +359,7 @@ pub fn fetch(url: &str, headers: &[(String, String)]) -> Result<Vec<u8>, String>
     "#, None, Profile::default()).map_err(|error| error.to_string())?;
     let mut map = imbl::OrdMap::default();
     for (key, value) in headers {
-        map.insert(stof::runtime::ValRef::new(Val::from(key.as_str())), stof::runtime::ValRef::new(Val::from(value.as_str())));
+        map.insert(stof::runtime::Item::new(Val::from(key.as_str())), stof::runtime::Item::new(Val::from(value.as_str())));
     }
     match graph.call("get", None, vec![Val::from(url), Val::Map(map)]) {
         Ok(Val::Blob(bytes)) => Ok(bytes.to_vec()),
@@ -709,7 +709,7 @@ pub fn imported(graph: &mut Graph) -> Result<Vec<(String, String, String)>, Stri
         .map_err(|error| error.to_string())?;
     let mut rows = Vec::new();
     if let Val::List(items) = list {
-        for item in items {
+        for item in items.iter() {
             if let Val::List(cols) = item.read().clone() {
                 let col = |i: usize| cols.get(i).map(|val| val.read().to_string()).unwrap_or_default();
                 rows.push((col(0), col(1), col(2)));

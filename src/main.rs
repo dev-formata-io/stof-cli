@@ -364,9 +364,9 @@ fn main() {
                     // Include files
                     if let Some(field) = Field::direct_field(&graph, &root, "include") {
                         if let Some(field) = graph.get_stof_data::<Field>(&field) {
-                            match field.value.val.read().deref() {
+                            match &field.value.get() {
                                 Val::List(patterns) => {
-                                    for pattern in patterns {
+                                    for pattern in patterns.iter() {
                                         match pattern.read().deref() {
                                             Val::Str(regex) => {
                                                 included.insert(regex.to_string());
@@ -393,9 +393,9 @@ fn main() {
                     // Exclude files
                     if let Some(field) = Field::direct_field(&graph, &root, "exclude") {
                         if let Some(field) = graph.get_stof_data::<Field>(&field) {
-                            match field.value.val.read().deref() {
+                            match &field.value.get() {
                                 Val::List(patterns) => {
-                                    for pattern in patterns {
+                                    for pattern in patterns.iter() {
                                         match pattern.read().deref() {
                                             Val::Str(regex) => {
                                                 excluded.insert(regex.to_string());
