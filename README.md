@@ -15,7 +15,7 @@
 
 <h3 align="center">The Stof command line: run, test, document, and package Stof documents.</h3>
 
-[Stof](https://github.com/dev-formata-io/stof) is for software that behaves differently for every user: each customer's rules, tools, and state in one document that an agent can edit, a person can review, and your app runs, sandboxed, in Rust, JavaScript, and Python. This CLI is how you work with Stof documents directly: run them while you build, test them in CI (Ex. a customer's document before you approve an agent's change), generate docs, and bundle them into packages.
+[Stof](https://github.com/dev-formata-io/stof) is just-in-time software: data and logic together in one document that runs anywhere, travels anywhere, and builds itself as it goes, sandboxed, in Rust, JavaScript, and Python. This CLI is how you work with Stof documents directly: run them while you build, test them in CI (Ex. a customer's document before you approve an agent's change), generate docs, and bundle them into packages. AI and intents are built in.
 
 ## Install
 
@@ -41,7 +41,7 @@ To try Stof without installing anything, use the [Playground](https://stof.dev/p
 
 `hello.stof`:
 
-```rust
+```js
 name: "world"
 
 #[main]
@@ -65,6 +65,34 @@ test root has_a_name ... ok
 
 test result: ok. 1 passed; 0 failed; finished in 0s
 ```
+
+## AI and intents
+
+`@formata/ai` is built into the CLI, so a document can call models, run agents, and declare intents with nothing to
+install. Give it a key from your environment, and run it:
+
+```js
+import '@formata/ai';
+
+#[intents]
+Ai ai: { intent_model: 'anthropic/claude-sonnet-5-5' }
+
+#[init]
+fn keys() { Http::secret('anthropic', env('ANTHROPIC_API_KEY'), ['api.anthropic.com']); }
+
+intent fn greet(name: str) -> str 'a short, friendly greeting for the name';
+
+#[main]
+fn main() { pln(self.greet('Ada')); }
+```
+
+```text
+$ stof run hello.stof
+Hello, Ada! Great to meet you.   (whatever the model's code says)
+```
+
+The first run has the model write `greet`, check it, and keep it; after that it's plain Stof. The document uses the
+key but never reads it, and it's only sent to the hosts you list. See [Intents](https://stof.dev/ai/intents).
 
 ## Commands
 
@@ -93,7 +121,7 @@ Global flags: `-d` shows `log_info` output, `-dd` also shows debug and trace log
 
 Attributes are just labels, so one file can hold several entry points:
 
-```rust
+```js
 #[nightly]
 fn cleanup() { pln("cleaning up"); }
 
@@ -128,7 +156,7 @@ Every command exits with code `1` when something fails (a parse error, a failing
 
 A package is a directory with a `pkg.stof` file that says what to import:
 
-```rust
+```js
 // my-lib/pkg.stof
 name: "my-lib"
 version: 0.1.0
@@ -154,7 +182,7 @@ A dependency is one pinned `#[load]` line. `stof add` writes it for you, and ins
 stof add https://github.com/formata/intent/releases/download/v1.4.0/intent.pkg
 ```
 
-```rust
+```js
 // pkg.stof
 #[load] fn intent() { await import('https://github.com/formata/intent/releases/download/v1.4.0/intent.pkg', '9f2c...', '@formata/intent@1.4.0'); }
 ```
@@ -173,7 +201,7 @@ Pin a URL that never changes: a release's file (`/releases/download/v1.4.0/...`)
 
 **Private dependencies.** `stof add <url> --token GITHUB_TOKEN` pins a file only a token can fetch. A GitHub release's file goes through GitHub's API (its asset URL), and the line reads the token from that environment variable when it loads, so the token is never written down:
 
-```rust
+```js
 #[load] fn secret() { await import('https://api.github.com/repos/formata/secret/releases/assets/42', '4b1e...', '@formata/secret@1.0.0', 'pkg', headers = { 'Accept': 'application/octet-stream', 'Authorization': 'Bearer ' + env('GITHUB_TOKEN') }); }
 ```
 
@@ -257,7 +285,7 @@ cargo build --release --config 'patch.crates-io.stof.path="../stof"'
 
 Releases are built by [dist](https://axodotdev.github.io/cargo-dist/) (`dist-workspace.toml`, which generates `.github/workflows/release.yml`). To release:
 
-1. Bump `version` in `Cargo.toml` (and the `stof` dependency, if it changed), add the release to `CHANGELOG.md`, and commit.
+1. Bump `version` in `Cargo.toml` (and the `stof` dependency, if it changed), add the release to `CHANGELOG.md`, and commit. When the `stof` dependency changed, run `cargo update -p stof` once the new crate is on crates.io, so `Cargo.lock` pins it from the registry (not a local patch), and commit that too.
 2. In GitHub, **Actions > Release > Run workflow**, with the tag `v<version>` (Ex. `v0.15.0`).
 
 The workflow builds each platform, creates the GitHub Release with the binaries and installers, then publishes to crates.io with trusted publishing (the `release` environment, no token). It runs only when started by hand.

@@ -334,6 +334,7 @@ fn detail(graph: &Graph, def: &Def) -> Option<String> {
 fn func_signature(graph: &Graph, func: &Func, name: Option<&str>) -> String {
     let params = func.params.iter().map(|param| format!("{}: {}", param.name.as_ref(), param.param_type.rt_type_of(graph))).collect::<Vec<_>>().join(", ");
     let mut signature = format!("fn {}({params})", name.unwrap_or(""));
+    if func.attributes.contains_key("intent") { signature.insert_str(0, "intent "); }
     if func.attributes.contains_key("async") { signature.insert_str(0, "async "); }
     if func.return_type != Type::Void { signature.push_str(&format!(" -> {}", func.return_type.rt_type_of(graph))); }
     signature
@@ -741,7 +742,7 @@ fn completion(docs: &HashMap<Url, Doc>, params: &TextDocumentPositionParams) -> 
     for root in &graph.roots {
         if let Some(name) = root.node_name(graph) { add(name.as_ref(), CompletionItemKind::MODULE, Some("root".into()), ""); }
     }
-    for keyword in ["self", "super", "let", "const", "using", "fn", "async", "await", "return", "if", "else", "while", "for", "in", "loop", "break", "continue", "try", "catch", "switch", "new", "as", "true", "false", "null", "import", "root"] {
+    for keyword in ["self", "super", "let", "const", "using", "fn", "async", "intent", "await", "return", "if", "else", "while", "for", "in", "loop", "break", "continue", "try", "catch", "switch", "new", "as", "true", "false", "null", "import", "root"] {
         add(keyword, CompletionItemKind::KEYWORD, None, "");
     }
     Some(items)

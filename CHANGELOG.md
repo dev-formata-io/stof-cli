@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.17.0
+
+Built on [Stof 0.14.0](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): AI built in, and intents.
+
+- **`@formata/ai` is built in:** `import '@formata/ai'` works with nothing to install, so a document can call models
+  (OpenAI, Anthropic, and compatible ones), run tools and agents, and use MCP servers' tools. A document gives its
+  own keys from your environment (Ex. `Http::secret('anthropic', env('ANTHROPIC_API_KEY'), ['api.anthropic.com'])`):
+  it uses them but never reads them, and they're only sent to the hosts listed.
+- **Intents:** `intent fn greet(name: str) -> str 'a friendly greeting';` runs, and with an `#[intents]` Ai, a model
+  writes it the first time it's called, checked and sealed, then it runs as plain Stof.
+- **Language server:** `intent` is a keyword in completion, and hover and completion show an intent's signature as
+  `intent fn ..` (and `async intent fn ..`).
+
 ## 0.16.0
 
 Built on [Stof 0.13.0](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): a faster runtime (about 2-3x
