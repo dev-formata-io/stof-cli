@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.1
+
+Built on [Stof 0.14.1](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md).
+
+- **`stof test` reports each test once.** A test that starts an async block that throws (for the test to catch)
+  printed `test ... failed` for each one, then `ok`, though the summary counted it as passed. Now only the test's own
+  result is printed, and an `#[errors]` test that awaits a call that throws passes, as it should.
+- **An intent whose model call fails says why** (Ex. a bad or missing key): the error ends with the provider's reason.
+
 ## 0.17.0
 
 Built on [Stof 0.14.0](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): AI built in, and intents.
