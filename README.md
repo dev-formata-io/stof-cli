@@ -109,7 +109,7 @@ key but never reads it, and it's only sent to the hosts you list. See [Intents](
 | `stof hash <url or file>` | Prints the sha256 to pin in an `import`. |
 | `stof imported [path]` | Loads the document and lists what it imported: where it went, its sha256, and its URL. |
 | `stof docs [path] [out]` | Writes Markdown docs for the document (and the standard library) into `out` (default `./`). `--tests` includes test functions. |
-| `stof pkg [dir] [out]` | Bundles a directory with a `pkg.stof` file into a `.pkg` file (default `<dir>/out.pkg`), or, when `out` ends with `.bstf`, into one BSTF document (the package parsed, with its dependency lines). |
+| `stof pkg [dir] [out]` | Bundles a directory with a `pkg.stof` file into a `.pkg` file (default `<dir>/out.pkg`), or, when `out` ends with `.bstf`, into one BSTF document (the package parsed, with its dependency lines), and with `.bstz`, the same compressed (about a tenth the size). |
 | `stof unpkg <file> [out]` | Unpacks a `.pkg` file into a directory (default `./stof/<name>`). |
 | `stof lsp` | Starts the Stof language server on stdin/stdout, for editors (the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=Formata.stof) uses it): errors and warnings, outline, go to definition, hover, completion, references, and rename. |
 
@@ -216,7 +216,7 @@ Fetched dependencies are cached by their sha256 in your user cache directory (Ex
 A release of a Stof package is two files on a GitHub release, built by the CLI:
 
 - **`.pkg`**: the package's files and its `pkg.stof`, for `stof add` and installs (its dependencies are followed and pinned).
-- **`.bstf`**: the package parsed into one portable document (with its dependency lines), for hosts that load Stof themselves (Ex. a TypeScript or Python app with `import(...)`, or a document that embeds it). It's binary, so it parses fast and goes over the wire as is.
+- **`.bstf`**: the package parsed into one portable document (with its dependency lines), for hosts that load Stof themselves (Ex. a TypeScript or Python app with `import(...)`, or a document that embeds it). It's binary, so it parses fast and goes over the wire as is. (Or a `.bstz`: the same, compressed to about a tenth the size; whatever loads a `.bstf` loads it.)
 
 This workflow builds both when you push a tag (Ex. `v1.4.0`, matching `pkg.stof`'s `version`), uploads them to a draft release, prints the `#[load]` line for each in the release notes, then publishes the release (so it works with immutable releases too):
 

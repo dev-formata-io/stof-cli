@@ -62,7 +62,7 @@ Examples:
   stof init                    make a package: pkg.stof and main.stof
   stof add <url> [name@ver]    pin a dependency (a .pkg, .stof, .bstf, ... URL) in pkg.stof and install it
   stof update / outdated       newer GitHub releases of your dependencies
-  stof pkg . dist/x.pkg        bundle a package (or dist/x.bstf: one portable document)
+  stof pkg . dist/x.pkg        bundle a package (or dist/x.bstf: one portable document; .bstz compressed)
 
 Every command exits 1 on failure. `stof <command> --help` describes each one.
 Docs: https://stof.dev  Playground: https://stof.dev/playground";
@@ -129,12 +129,13 @@ enum Command {
     },
 
     /// Create a package file from a directory that contains a pkg.stof file: a .pkg (its files, for the CLI and
-    /// installs), or a .bstf (the package parsed into one portable document, for hosts and embedding).
+    /// installs), or a .bstf (the package parsed into one portable document, for hosts and embedding), or a .bstz (the
+    /// same, compressed: about a tenth the size).
     Pkg {
         /// Path to a directory (with a pkg.stof file).
         path: Option<String>,
 
-        /// Optional output file path (.pkg or .bstf).
+        /// Optional output file path (.pkg, .bstf, or .bstz).
         /// Default is <PATH>/out.pkg.
         out: Option<String>,
     },
@@ -421,8 +422,10 @@ fn main() {
                 }
             }
 
-            if out_path.ends_with(".bstf") {
-                // the package parsed into one document (its files, and pkg.stof's #[load] functions), in BSTF
+            if out_path.ends_with(".bstf") || out_path.ends_with(".bstz") {
+                // the package parsed into one document (its files, and pkg.stof's #[load] functions), in BSTF (bstz:
+                // compressed)
+                let format = if out_path.ends_with(".bstz") { "bstz" } else { "bstf" };
                 let mut graph = Graph::default();
                 graph.set_deadpools_enabled(false);
                 graph.allow_system(); // reading the package's files
@@ -430,7 +433,7 @@ fn main() {
                     fail(&format!("{} {error}", "pkg error:".red()));
                 }
                 let root = graph.ensure_main_root();
-                let bytes = graph.binary_export("bstf", Some(root)).unwrap_or_else(|error| fail(&format!("{} {error}", "bstf error:".red())));
+                let bytes = graph.binary_export(format, Some(root)).unwrap_or_else(|error| fail(&format!("{} {error}", format!("{format} error:").red())));
                 if let Some(parent) = PathBuf::from(&out_path).parent() {
                     if !parent.as_os_str().is_empty() { let _ = fs::create_dir_all(parent); }
                 }

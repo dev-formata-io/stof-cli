@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.2
+
+Built on [Stof 0.14.2](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): token counting (`Bpe`, and
+`ai.count`), `ai.forward` for a provider's own requests, Gemini, Bedrock, Vertex AI, and Azure OpenAI out of the box,
+and signed requests.
+
+- **`stof pkg . dist/x.bstz`**: the package as one document, compressed (about a tenth the size of a `.bstf`).
+  `stof run`, `stof add`, and `import` load a `.bstz` as they load a `.bstf`.
+- **Fixed in Stof:** a busy loop in one of several tests running side by side (`stof test`) never hit the time limit,
+  and `(expr)[index]` gave the whole value instead of indexing it.
+
 ## 0.17.1
 
 Built on [Stof 0.14.1](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md).
