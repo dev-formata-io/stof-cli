@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.3
+
+Built on [Stof 0.14.3](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): `ai.forward` finishes a stream's
+call with its last frames and sends a model with a '/' to the provider it's given, a hook can refuse with
+`retry_after`, usage carries a provider's reported cost and OpenAI's 12-hour cache writes, template strings nest, and a
+sealed package's imported children can be read by name.
+
 ## 0.17.2
 
 Built on [Stof 0.14.2](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): token counting (`Bpe`, and
