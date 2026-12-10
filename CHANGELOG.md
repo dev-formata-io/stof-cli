@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.4
+
+Built on [Stof 0.14.4](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): a call that waits on the network,
+a timer, or a host promise sleeps until what it waits on happens instead of checking back on a timer (much faster with
+many calls waiting at once), the AI package does less work per streamed event, a hook's refusal can be a rate limit
+(a 429 that SDKs retry), a field and a function can no longer share a name in one object, an inline `using` passed to
+an async call is dropped when it ends, and reading the body of a failed request says why it failed.
+
 ## 0.17.3
 
 Built on [Stof 0.14.3](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): `ai.forward` finishes a stream's
