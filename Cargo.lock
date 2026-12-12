@@ -3358,9 +3358,9 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "stof"
-version = "0.14.4"
+version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e31d95dbf8cf2f704f23bbb5f63ef72f23d1b2105a3f279b3ad9d95405a09e8f"
+checksum = "5bc00453f22457331ccbf6cfed35dbd64adbd4729bb25c225816d3bbe3271867"
 dependencies = [
  "age",
  "arcstr",
@@ -3403,7 +3403,7 @@ dependencies = [
 
 [[package]]
 name = "stof-cli"
-version = "0.17.4"
+version = "0.17.5"
 dependencies = [
  "clap",
  "colog",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.5
+
+Built on [Stof 0.14.5](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): the language server no longer
+reports "execution timed out" on a big package (each value a parse evaluates gets the time limit to itself, so a
+package like Limitr's parses in the editor's 2-second sandbox), a failed call carries what the document threw,
+`ai.forward` takes `retries` and `fallback` options, and `Time::start_of_period` takes a bare `'monthly'`, `'weekly'`,
+`'quarterly'`, or `'yearly'`.
+
 ## 0.17.4
 
 Built on [Stof 0.14.4](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): a call that waits on the network,
