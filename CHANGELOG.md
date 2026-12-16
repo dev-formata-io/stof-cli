@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.6
+
+Built on [Stof 0.14.6](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): about 1.5x to 2.2x faster with no
+change in what code does, `Std::from_json` and `Std::to_json`, tighter seals (untrusted source is held until it's
+sealed, copies of sealed parts are sealed, and untrusted source can't declare `#[main]`), `seal(.., writes = [..])`,
+and intents that change the document (`#[writes]`) or skip the sandbox (`#[trusted]`).
+
 ## 0.17.5
 
 Built on [Stof 0.14.5](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): the language server no longer
