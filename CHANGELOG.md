@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.7
+
+Built on [Stof 0.14.7](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): the objects a sealed type gives
+each new instance belong to the instance again, so what's put in them can be removed (0.14.6 sealed them).
+
 ## 0.17.6
 
 Built on [Stof 0.14.6](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): about 1.5x to 2.2x faster with no
