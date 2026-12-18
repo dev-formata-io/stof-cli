@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.8
+
+Built on [Stof 0.14.8](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): `Time.start_of_period` with
+`monthly:last` and `monthly:29` to `monthly:31` falls back to the right day in shorter months.
+
 ## 0.17.7
 
 Built on [Stof 0.14.7](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): the objects a sealed type gives
