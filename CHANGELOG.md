@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.9
+
+Built on [Stof 0.14.9](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): keyrings (the `Keyring` library:
+many keys for HTTP requests sealed into one string, opened by any one of several post-quantum unlock keys),
+post-quantum `Age::generate`, and updated dependencies.
+
+- **`stof keyring`:** make unlock keys (`unlock`, with their public halves in a file), print an unlock key's public half
+  (`public`), seal keys into a keyring on your own machine (`seal --to unlock.pub --key openai=api.openai.com`: each key
+  asked for in a hidden prompt, or read from stdin or `--keys-file`), and list a keyring's key names and hosts without
+  printing a key (`check`).
+
 ## 0.17.8
 
 Built on [Stof 0.14.8](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): `Time.start_of_period` with

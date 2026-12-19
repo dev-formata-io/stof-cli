@@ -22,6 +22,7 @@ use log::Level;
 mod lsp;
 mod deps;
 mod github;
+mod keyring;
 
 use stof::{model::{Field, Graph, Profile, StofPackageFormat, prof::insert_profile_lib, stof_std::import::split_package}, runtime::{Error, Runtime, Val}};
 
@@ -63,6 +64,7 @@ Examples:
   stof add <url> [name@ver]    pin a dependency (a .pkg, .stof, .bstf, ... URL) in pkg.stof and install it
   stof update / outdated       newer GitHub releases of your dependencies
   stof pkg . dist/x.pkg        bundle a package (or dist/x.bstf: one portable document; .bstz compressed)
+  stof keyring unlock -n 2     make unlock keys; then `stof keyring seal --to unlock.pub --key openai=api.openai.com`
 
 Every command exits 1 on failure. `stof <command> --help` describes each one.
 Docs: https://stof.dev  Playground: https://stof.dev/playground";
@@ -238,6 +240,13 @@ enum Command {
         /// A file (Ex. app.stof, data.json, app.pkg), or a package directory (with a pkg.stof). Default: the working
         /// directory (its pkg.stof, else its main.stof).
         path: Option<String>,
+    },
+
+    /// Keyrings: many API keys sealed into one string that any one of its unlock keys opens (Stof's Keyring library).
+    /// Make unlock keys, seal keys to their public halves, and check what a keyring holds.
+    Keyring {
+        #[command(subcommand)]
+        command: keyring::KeyringCommand,
     },
 }
 
@@ -633,6 +642,9 @@ fn main() {
                 }
             }
             if !any { println!("{}", "everything's up to date".dimmed()); }
+        },
+        Command::Keyring { command } => {
+            keyring::run(command).unwrap_or_else(|error| fail(&error));
         },
         Command::Hash { source } => {
             let bytes = deps::read_source(&source).unwrap_or_else(|error| fail(&error));

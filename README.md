@@ -111,6 +111,7 @@ key but never reads it, and it's only sent to the hosts you list. See [Intents](
 | `stof docs [path] [out]` | Writes Markdown docs for the document (and the standard library) into `out` (default `./`). `--tests` includes test functions. |
 | `stof pkg [dir] [out]` | Bundles a directory with a `pkg.stof` file into a `.pkg` file (default `<dir>/out.pkg`), or, when `out` ends with `.bstf`, into one BSTF document (the package parsed, with its dependency lines), and with `.bstz`, the same compressed (about a tenth the size). |
 | `stof unpkg <file> [out]` | Unpacks a `.pkg` file into a directory (default `./stof/<name>`). |
+| `stof keyring <command>` | Keyrings: many API keys sealed into one string that any one of its unlock keys opens (see [Keyrings](#keyrings)). `unlock` makes unlock keys, `public` prints one's public half, `seal` seals keys to public halves, and `check` lists a keyring's key names and hosts. |
 | `stof lsp` | Starts the Stof language server on stdin/stdout, for editors (the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=Formata.stof) uses it): errors and warnings, outline, go to definition, hover, completion, references, and rename. |
 
 `path` can be a `.stof` file, any supported data file (JSON, YAML, TOML, ...), a package directory, or a `.pkg` file. It defaults to the current directory.
@@ -261,6 +262,20 @@ jobs:
 ```
 
 Then `stof add https://github.com/<owner>/<repo>/releases/download/v1.4.0/intent.pkg` adds it, and `stof update` finds the next release.
+
+## Keyrings
+
+A keyring is many keys for HTTP requests (Ex. one API key per model provider) sealed into one string, `stof-keyring-1:...`, that fits in an environment variable. Any one of the unlock keys it was sealed to opens it, and a document that opens it (`Keyring::open`, or a host's `keyring(..)`) uses the keys with `Keyring::secret(name)` without ever seeing them, each for its own hosts only. Keep the keyring and the unlock keys in different places: neither gives a key alone. Unlock keys are post-quantum age keys.
+
+```sh
+stof keyring unlock -n 2 > unlock.keys          # two unlock keys (one to use, one spare); public halves in unlock.pub
+stof keyring seal --to unlock.pub \
+  --key openai=api.openai.com \
+  --key anthropic=api.anthropic.com -o keyring.txt   # asks for each key (hidden), seals them here
+stof keyring check keyring.txt --unlock unlock.keys   # anthropic  api.anthropic.com / openai  api.openai.com
+```
+
+`seal` reads the keys on your machine, so they never pass through whoever keeps the unlock keys: only the public halves (`unlock.pub`, about 2KB each) come from them. Outside a terminal, it reads one line per `--key` from stdin, in order; `--keys-file keys.json` takes `{ "name": { "key": "...", "hosts": ["..."] } }` instead. Adding an unlock key means sealing again, so seal to a spare. `check` never prints keys.
 
 ## Permissions
 
