@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.10
+
+Built on [Stof 0.14.10](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): a memory limit for a sealed part
+that lasts from call to call (`seal(plugin, reads = [], memory = 10MB)`), a BSTF merge that keeps what both copies added,
+lists in the attributes of untrusted source, and `{}` alone as a document. Parsing (and the language server, in editors)
+warns when a for loop's own `index`, `length`, `first`, `last`, or `iterable` hides a variable of yours.
+
 ## 0.17.9
 
 Built on [Stof 0.14.9](https://github.com/dev-formata-io/stof/blob/main/CHANGELOG.md): keyrings (the `Keyring` library:

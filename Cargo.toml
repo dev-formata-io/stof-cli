@@ -1,6 +1,6 @@
 [package]
 name = "stof-cli"
-version = "0.17.9"
+version = "0.17.10"
 edition = "2024"
 authors = ["CJ Cummings <cj@formata.io>"]
 description = "The Stof command line: run, test, document, and package Stof documents (Ex. test a customer's document before you approve an agent's change), with AI and intents built in, and the Stof language server for editors."
@@ -26,7 +26,7 @@ lsp-types = "0.95.1"
 regex = "1"
 rpassword = "7"
 serde_json = "1"
-stof = { version = "0.14.9", features = ["full", "mimalloc"] }
+stof = { version = "0.14.10", features = ["full", "mimalloc"] }
 
 [profile.release]
 # whole-program optimization (the same as the stof crate's release profile)
